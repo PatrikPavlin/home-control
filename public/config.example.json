@@ -1,0 +1,174 @@
+{
+  "_help": "Example config for a made-up house. Demo mode (?demo) uses this file. For your own home, copy it to config.json (which Git ignores) and put in your Home Assistant entity IDs: Settings > Devices & services > Entities. In the app, Settings > Config check lists any IDs it can't find.",
+
+  "favourites": [
+    "light.living_room_ceiling",
+    "switch.living_room_floor_lamp",
+    "light.bedroom_led_strip",
+    "cover.living_room_blinds",
+    "media_player.living_room_tv",
+    "vacuum.robot_vacuum",
+    "sensor.dishwasher_operation_state",
+    "switch.garden_light"
+  ],
+
+  "scenes": [
+    { "entity": "script.movie_night", "name": "Movie night", "icon": "film" },
+    { "entity": "script.good_morning", "name": "Good morning", "icon": "sunrise" },
+    { "entity": "script.good_night", "name": "Good night", "icon": "moon" }
+  ],
+
+  "gate": {
+    "entity": "cover.driveway_gate",
+    "impulse": "button.driveway_gate_impulse",
+    "name": "Gate"
+  },
+
+  "confirm_on": ["switch.sauna_heater"],
+
+  "rooms": [
+    {
+      "name": "Living room",
+      "icon": "sofa",
+      "entities": [
+        "light.living_room_ceiling",
+        "switch.living_room_floor_lamp",
+        "cover.living_room_blinds",
+        "media_player.living_room_tv",
+        "media_player.living_room_soundbar"
+      ]
+    },
+    {
+      "name": "Kitchen",
+      "icon": "dining",
+      "entities": [
+        "switch.kitchen_light",
+        "switch.kitchen_coffee_socket",
+        "cover.kitchen_blinds",
+        "sensor.dishwasher_operation_state",
+        "sensor.dryer_operation_state"
+      ]
+    },
+    {
+      "name": "Bedroom",
+      "icon": "bed",
+      "entities": ["light.bedroom_led_strip", "cover.bedroom_blinds", "media_player.bedroom_tv"]
+    },
+    {
+      "name": "Office",
+      "icon": "desk",
+      "entities": ["switch.office_desk_socket", "media_player.office_receiver", "vacuum.robot_vacuum"]
+    },
+    {
+      "name": "Outside",
+      "icon": "tree",
+      "entities": [
+        "cover.driveway_gate",
+        "switch.porch_light",
+        "switch.garden_light",
+        "cover.terrace_awning",
+        "switch.sauna_heater"
+      ]
+    }
+  ],
+
+  "media": {
+    "media_player.living_room_tv": {
+      "remote": "remote.living_room_tv",
+      "inputs_from": "media_player.living_room_tv_ip_control"
+    },
+    "media_player.bedroom_tv": { "remote": "remote.bedroom_tv" },
+    "media_player.living_room_soundbar": {
+      "extras": ["switch.soundbar_night_mode", "switch.soundbar_voice_boost"]
+    },
+    "media_player.office_receiver": {}
+  },
+
+  "remote_commands": {
+    "up": "DPAD_UP",
+    "down": "DPAD_DOWN",
+    "left": "DPAD_LEFT",
+    "right": "DPAD_RIGHT",
+    "ok": "DPAD_CENTER",
+    "back": "BACK",
+    "home": "HOME"
+  },
+
+  "appliances": {
+    "sensor.dishwasher_operation_state": {
+      "name": "Dishwasher",
+      "icon": "dishwasher",
+      "state": "sensor.dishwasher_operation_state",
+      "power": "switch.dishwasher_power",
+      "progress": "sensor.dishwasher_programme_progress",
+      "finish": "sensor.dishwasher_programme_finish_time",
+      "door": "sensor.dishwasher_door",
+      "program": "select.dishwasher_active_programme",
+      "stop": "button.dishwasher_stop_programme"
+    },
+    "sensor.dryer_operation_state": {
+      "name": "Dryer",
+      "icon": "dryer",
+      "state": "sensor.dryer_operation_state",
+      "power": "switch.dryer_power",
+      "progress": "sensor.dryer_programme_progress",
+      "finish": "sensor.dryer_programme_finish_time",
+      "door": "sensor.dryer_door",
+      "program": "select.dryer_active_programme",
+      "stop": "button.dryer_stop_programme"
+    }
+  },
+
+  "vacuum": {
+    "entity": "vacuum.robot_vacuum",
+    "name": "Robot vacuum",
+    "battery": "sensor.robot_vacuum_battery",
+    "status": "sensor.robot_vacuum_status",
+    "room": "sensor.robot_vacuum_current_room",
+    "area": "sensor.robot_vacuum_cleaning_area",
+    "time": "sensor.robot_vacuum_cleaning_time",
+    "error": "sensor.robot_vacuum_vacuum_error",
+    "dock_error": "sensor.robot_vacuum_dock_error",
+    "selected_map": "select.robot_vacuum_selected_map",
+    "maps": {
+      "Ground floor": "image.robot_vacuum_ground_floor",
+      "First floor": "image.robot_vacuum_first_floor"
+    },
+    "extras": ["select.robot_vacuum_mop_mode", "select.robot_vacuum_mop_intensity", "switch.robot_vacuum_do_not_disturb"]
+  },
+
+  "cameras": [
+    { "entity": "camera.front_yard_sub", "live": "camera.front_yard_main", "name": "Front yard" },
+    { "entity": "camera.driveway_sub", "live": "camera.driveway_main", "name": "Driveway" },
+    { "entity": "camera.garden_sub", "live": "camera.garden_main", "name": "Garden" }
+  ],
+
+  "energy": {
+    "solar_power": "sensor.solar_power",
+    "solar_today": "sensor.solar_energy_today",
+    "grid_power": "sensor.grid_power",
+    "grid_positive_means": "export",
+    "home_power": "",
+    "battery_level": "",
+    "battery_power": "",
+    "sockets": [
+      {
+        "name": "Desk socket",
+        "power": "sensor.office_desk_socket_power",
+        "today": "sensor.office_desk_socket_energy_day",
+        "month": "sensor.office_desk_socket_energy_month"
+      },
+      {
+        "name": "Coffee machine",
+        "power": "sensor.kitchen_coffee_socket_power",
+        "today": "sensor.kitchen_coffee_socket_energy_day",
+        "month": "sensor.kitchen_coffee_socket_energy_month"
+      }
+    ]
+  },
+
+  "names": {
+    "media_player.office_receiver": "Receiver",
+    "switch.kitchen_coffee_socket": "Coffee machine"
+  }
+}

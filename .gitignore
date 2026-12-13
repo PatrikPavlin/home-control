@@ -1,0 +1,8 @@
+node_modules
+dist
+.env.local
+.DS_Store
+
+# Your real home setup. Copy public/config.example.json to public/config.json
+# and edit it; this file never goes to GitHub.
+public/config.json

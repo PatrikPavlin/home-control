@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import Tile from '../components/Tile.jsx';
 import { GatePanel } from '../components/sheets.jsx';
 import { CameraSnapshot } from '../components/camera.jsx';
 import { useHass } from '../ha/HassProvider.jsx';
+import { Activity, InfoCard, Scenes } from '../components/home.jsx';
+import { HomeEditor, homeSections } from '../components/editors.jsx';
 import {
   applianceInfo,
   cameraList,
@@ -25,7 +27,7 @@ function greeting() {
   return 'Good evening';
 }
 
-export function Header({ title, subtitle, onSettings }) {
+export function Header({ title, subtitle, onSettings, onEdit }) {
   const { connected, api } = useHass();
   return (
     <header className="view-header">
@@ -36,6 +38,11 @@ export function Header({ title, subtitle, onSettings }) {
       <div className="header-actions">
         {api?.mode === 'demo' && <span className="badge">Demo</span>}
         {!connected && <span className="badge warn">Offline</span>}
+        {onEdit && (
+          <button className="round-btn" onClick={onEdit} aria-label="Edit">
+            <Icon name="edit" size={19} />
+          </button>
+        )}
         {onSettings && (
           <button className="round-btn" onClick={onSettings} aria-label="Settings">
             <Icon name="settings" size={20} />
@@ -136,36 +143,6 @@ function StatusChips({ go }) {
   );
 }
 
-function SceneRow() {
-  const { config, entities, callService } = useHass();
-  const [fired, setFired] = useState(null);
-  const run = async (s) => {
-    const domain = domainOf(s.entity);
-    const ok = await callService(domain, 'turn_on', { entity_id: s.entity });
-    if (ok) {
-      setFired(s.entity);
-      setTimeout(() => setFired(null), 1500);
-    }
-  };
-  return (
-    <div className="scene-row">
-      {config.scenes.map((s) => {
-        const running = entities[s.entity]?.state === 'on';
-        const missing = !entities[s.entity];
-        return (
-          <button key={s.entity} className={`scene${fired === s.entity || running ? ' fired' : ''}`} onClick={() => run(s)} disabled={missing}>
-            <span className="scene-icon">
-              <Icon name={fired === s.entity ? 'check' : s.icon || 'sparkle'} />
-            </span>
-            <span className="scene-name">{s.name}</span>
-            {missing && <small>Not set up yet</small>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function GateCard() {
   const { config, entities } = useHass();
   const id = config.gate.entity;
@@ -187,40 +164,6 @@ function GateCard() {
   );
 }
 
-function EnergyMini({ onClick }) {
-  const { config, entities } = useHass();
-  const f = computeFlow(config.energy, entities);
-  // Nothing useful to show until SolarEdge (or a home power meter) is connected.
-  if (!f || (!f.hasSolar && !config.energy.home_power)) return null;
-  return (
-    <button className="card energy-mini" onClick={onClick}>
-      <div className="em-item">
-        <Icon name="sun" style={{ color: 'var(--yellow)' }} />
-        <div>
-          <div className="em-value">{formatPower(f.solar)}</div>
-          <div className="em-label">Solar now</div>
-        </div>
-      </div>
-      <div className="em-item">
-        <Icon name="home" style={{ color: 'var(--green)' }} />
-        <div>
-          <div className="em-value">{formatPower(f.home)}</div>
-          <div className="em-label">Home using</div>
-        </div>
-      </div>
-      {f.grid != null && (
-        <div className="em-item">
-          <Icon name="tower" style={{ color: 'var(--cyan)' }} />
-          <div>
-            <div className="em-value">{formatPower(f.exportW || f.importW)}</div>
-            <div className="em-label">{f.exportW > 0 ? 'Selling' : 'Buying'}</div>
-          </div>
-        </div>
-      )}
-    </button>
-  );
-}
-
 function CameraMini({ onClick }) {
   const { config, entities } = useHass();
   const cams = cameraList(config, entities);
@@ -238,26 +181,19 @@ function CameraMini({ onClick }) {
 }
 
 export default function HomeView({ go }) {
-  const { config, user } = useHass();
+  const { config, prefs, user } = useHass();
+  const [editing, setEditing] = useState(false);
   const favs = (config.favourites || []).map(normalizeItem);
   const first = user?.name?.split(' ')[0];
   const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  return (
-    <div className="view">
-      <Header title={first ? `${greeting()}, ${first}` : greeting()} subtitle={date} onSettings={() => go('settings')} />
-      <StatusChips go={go} />
-
-      {config.scenes?.length > 0 && (
-        <section className="section">
-          <h2>Scenes</h2>
-          <SceneRow />
-        </section>
-      )}
-
-      {config.gate?.entity && <GateCard />}
-
-      {favs.length > 0 && (
+  const parts = {
+    status: () => <StatusChips go={go} />,
+    scenes: () => <Scenes />,
+    gate: () => config.gate?.entity && <GateCard />,
+    info: () => <InfoCard go={go} />,
+    favourites: () =>
+      favs.length > 0 && (
         <section className="section">
           <h2>Favourites</h2>
           <div className="grid">
@@ -266,12 +202,24 @@ export default function HomeView({ go }) {
             ))}
           </div>
         </section>
-      )}
-
+      ),
+    activity: () => <Activity />,
+    camera: () => (
       <div className="mini-row">
-        {config.energy && <EnergyMini onClick={() => go('energy')} />}
         <CameraMini onClick={() => go('cameras')} />
       </div>
+    ),
+  };
+
+  return (
+    <div className="view">
+      <Header title={first ? `${greeting()}, ${first}` : greeting()} subtitle={date} onSettings={() => go('settings')} onEdit={() => setEditing(true)} />
+      {homeSections(prefs)
+        .filter((s) => s.on)
+        .map((s) => (
+          <Fragment key={s.id}>{parts[s.id]()}</Fragment>
+        ))}
+      {editing && <HomeEditor onClose={() => setEditing(false)} />}
     </div>
   );
 }

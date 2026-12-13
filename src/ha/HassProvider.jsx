@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { describeError, detectMode, loadConfig } from './mode.js';
+import { applyPrefs, detectSolar, loadPrefs, savePrefs } from '../lib/prefs.js';
 
 const HassContext = createContext(null);
 export const useHass = () => useContext(HassContext);
@@ -10,6 +11,8 @@ export function HassProvider({ children }) {
   const [connected, setConnected] = useState(true);
   const [sheet, setSheet] = useState(null);
   const [toast, setToast] = useState(null);
+  const [prefs, setPrefs] = useState({});
+  const prefsRef = useRef(prefs);
   const toastTimer = useRef();
 
   useEffect(() => {
@@ -40,7 +43,17 @@ export function HassProvider({ children }) {
       const unsubEntities = api.subscribeEntities(setEntities);
       const unsubStatus = api.onStatus(setConnected);
       const user = await api.getUser().catch(() => null);
+      prefsRef.current = await loadPrefs(api);
+      setPrefs(prefsRef.current);
+      // Pick up changes made on another device when you come back to the app
+      const refresh = async () => {
+        if (document.visibilityState !== 'visible') return;
+        prefsRef.current = await loadPrefs(api);
+        setPrefs(prefsRef.current);
+      };
+      document.addEventListener('visibilitychange', refresh);
       cleanup = () => {
+        document.removeEventListener('visibilitychange', refresh);
         unsubEntities();
         unsubStatus();
       };
@@ -74,9 +87,27 @@ export function HassProvider({ children }) {
     [boot.api, showToast],
   );
 
+  // Change what the app shows; saved to your Home Assistant login.
+  const updatePrefs = useCallback(
+    (patch) => {
+      prefsRef.current = { ...prefsRef.current, ...patch };
+      setPrefs(prefsRef.current);
+      savePrefs(boot.api, prefsRef.current).catch(() => showToast('Saved on this device only, Home Assistant did not answer.'));
+    },
+    [boot.api, showToast],
+  );
+
+  const entityCount = Object.keys(entities).length;
+  const solar = useMemo(() => detectSolar(Object.keys(entities)), [entityCount]);
+  const config = useMemo(() => applyPrefs(boot.config, prefs, solar), [boot.config, prefs, solar]);
+
   const value = useMemo(
     () => ({
       ...boot,
+      config,
+      baseConfig: boot.config,
+      prefs,
+      updatePrefs,
       entities,
       connected,
       callService,
@@ -86,7 +117,7 @@ export function HassProvider({ children }) {
       closeSheet: () => setSheet(null),
       toast,
     }),
-    [boot, entities, connected, callService, showToast, sheet, toast],
+    [boot, config, prefs, updatePrefs, entities, connected, callService, showToast, sheet, toast],
   );
 
   return <HassContext.Provider value={value}>{children}</HassContext.Provider>;

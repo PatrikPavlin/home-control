@@ -61,7 +61,7 @@ export function CameraSnapshot({ entityId, every = 3000, className }) {
 
   return (
     <div ref={ref} className={`cam-frame ${className || ''}`}>
-      {src ? <img src={src} alt="" draggable="false" /> : <div className="cam-placeholder"><Icon name="camera" size={28} /></div>}
+      {src ? <img src={src} alt="" draggable="false" /> : !failed && <div className="cam-placeholder"><Icon name="camera" size={28} /></div>}
       {failed && !src && <div className="cam-error">No picture</div>}
     </div>
   );
@@ -73,6 +73,55 @@ function doorButtonFor(cameraId, entities) {
   const device = cameraId.split('.')[1].replace(/_(main|sub)(_?stream)?$/, '');
   const id = `button.${device}_open_door`;
   return entities[id] ? id : null;
+}
+
+// A small live picture for the grid. It only plays while it's on screen, and
+// shows refreshing snapshots until (or unless) video connects.
+export function LiveTile({ camera, paused, onOpen }) {
+  const { api, entities } = useHass();
+  const boxRef = useRef();
+  const videoRef = useRef();
+  const [onScreen, setOnScreen] = useState(false);
+  const [live, setLive] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const pageVisible = usePageVisible();
+  const offline = !entities[camera.still] || entities[camera.still].state === 'unavailable';
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    io.observe(boxRef.current);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!onScreen || !pageVisible || paused || offline) return;
+    let again;
+    const rtc = startWebRtc(api, camera.still, videoRef.current, {
+      timeout: 15000,
+      onLost: () => {
+        setLive(false);
+        again = setTimeout(() => setRetry((n) => n + 1), 5000);
+      },
+    });
+    rtc.ready.then(() => setLive(true)).catch(() => {});
+    return () => {
+      clearTimeout(again);
+      rtc.stop();
+      setLive(false);
+    };
+  }, [api, camera.still, onScreen, pageVisible, paused, offline, retry]);
+
+  return (
+    <button ref={boxRef} className="live-tile" onClick={onOpen} disabled={offline}>
+      {!live && <CameraSnapshot entityId={camera.still} />}
+      <video ref={videoRef} playsInline muted autoPlay style={{ opacity: live ? 1 : 0 }} />
+      <span className="live-name">
+        {live && <span className="live-dot" />}
+        {camera.name}
+        {offline && ' · offline'}
+      </span>
+    </button>
+  );
 }
 
 // Full-screen live view. Tries WebRTC first (instant), then HLS (works almost

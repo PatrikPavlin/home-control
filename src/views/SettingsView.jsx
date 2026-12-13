@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { Header } from './HomeView.jsx';
+import { BACKGROUNDS } from '../components/backdrop.jsx';
 import { useHass } from '../ha/HassProvider.jsx';
 import { normalizeItem, stateText } from '../lib/entity.js';
 
@@ -37,7 +38,7 @@ function allConfigIds(config) {
 }
 
 export default function SettingsView({ go }) {
-  const { api, user, config, entities, showToast } = useHass();
+  const { api, user, config, entities, showToast, prefs, updatePrefs } = useHass();
   const [query, setQuery] = useState('');
 
   const missing = useMemo(() => allConfigIds(config).filter((id) => !entities[id]), [config, entities]);
@@ -90,6 +91,33 @@ export default function SettingsView({ go }) {
       </section>
 
       <section className="section">
+        <h2>Background</h2>
+        <div className="bg-picks">
+          {BACKGROUNDS.map(([id, label]) => (
+            <button key={id} className={`bg-pick${(prefs.background || 'aurora') === id ? ' active' : ''}`} onClick={() => updatePrefs({ background: id })}>
+              <span data-bg={id} />
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">"Time of day" changes with the sun: dawn, day, dusk and night.</p>
+      </section>
+
+      <section className="section">
+        <h2>Your changes</h2>
+        <button
+          className="big-btn wide"
+          onClick={() => {
+            if (!window.confirm('Go back to the rooms, favourites and scenes you started with?')) return;
+            updatePrefs({ favourites: null, rooms: null, scenes: null, sections: null });
+            showToast('Layout reset');
+          }}
+        >
+          Reset rooms, favourites and scenes
+        </button>
+      </section>
+
+      <section className="section">
         <h2>Config check</h2>
         <div className="card">
           {missing.length === 0 ? (
@@ -136,7 +164,7 @@ export default function SettingsView({ go }) {
         )}
       </section>
 
-      <p className="muted small center">Home Control 1.7.1 · edit config.json to change what you see</p>
+      <p className="muted small center">Home Control 2.0 · tap the pencil on Home or Rooms to change what you see</p>
     </div>
   );
 }

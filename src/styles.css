@@ -1481,3 +1481,190 @@ code {
 .solar-pending p {
   margin: 4px 0 0;
 }
+
+/* ---------- 2.0: backgrounds ---------- */
+:where(.backdrop, .bg-pick span) {
+  --c1: #2b4cff;
+  --c2: #a63bff;
+  --c3: #ff7a2b;
+  --top: #121a2c;
+}
+[data-bg='ocean'] { --c1: #0a84ff; --c2: #00c7be; --c3: #2b4cff; --top: #0b1f33; }
+[data-bg='forest'] { --c1: #1f8a4c; --c2: #9bc53d; --c3: #0f6e6e; --top: #0d2118; }
+[data-bg='sunset'] { --c1: #ff5e3a; --c2: #ff2d75; --c3: #ffb340; --top: #2a1220; }
+[data-bg='rose'] { --c1: #e0457b; --c2: #8e5cf7; --c3: #ff8fa3; --top: #23111f; }
+[data-bg='graphite'] { --c1: #5a6478; --c2: #3c4252; --c3: #6e6a66; --top: #16181f; }
+[data-bg='black'] { --c1: transparent; --c2: transparent; --c3: transparent; --top: #000; --bg: #000; }
+[data-bg='dawn'] { --c1: #ff9a62; --c2: #ff6f91; --c3: #6a7dff; --top: #2b1c2e; }
+[data-bg='day'] { --c1: #2f9bff; --c2: #64d2ff; --c3: #ffd60a; --top: #122a45; }
+[data-bg='dusk'] { --c1: #ff7a2b; --c2: #7b3fe4; --c3: #c2185b; --top: #231433; }
+[data-bg='night'] { --c1: #1c2a78; --c2: #2d1b5e; --c3: #0b3a5b; --top: #090d1c; }
+.backdrop {
+  background: radial-gradient(120% 80% at 50% 0%, var(--top) 0%, var(--bg) 60%);
+  transition: background 1s;
+}
+.b1 { background: var(--c1); }
+.b2 { background: var(--c2); }
+.b3 { background: var(--c3); }
+.bg-picks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.bg-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bg-pick span {
+  width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  border: 2px solid var(--glass-border);
+  background: linear-gradient(135deg, var(--c1), var(--c2) 55%, var(--c3));
+}
+.bg-pick span[data-bg='black'] { background: #000; }
+.bg-pick span[data-bg='time'] { background: linear-gradient(90deg, #ff9a62, #2f9bff, #7b3fe4, #1c2a78); }
+.bg-pick.active { color: var(--text); }
+.bg-pick.active span { border-color: #fff; }
+
+/* ---------- 2.0: sections and editors ---------- */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.link-btn {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 0 4px 16px;
+}
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.editor h3 {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.editor .row { gap: 8px; }
+.editor button.row-name { text-align: left; }
+.editor .back-link { margin: 0; }
+.mini-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--glass-strong);
+}
+.mini-btn:disabled { opacity: 0.25; }
+.mini-btn.active { background: #fff; color: #111; }
+.icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.text-input,
+.select {
+  font: inherit;
+  font-size: 16px; /* smaller text makes iPhone zoom in */
+  color: var(--text);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+}
+.text-input { padding: 12px 14px; width: 100%; }
+.select { padding: 6px 8px; }
+.select option { color: #111; }
+.editor .search input { font-size: 16px; }
+.big-btn.wide { width: 100%; flex-shrink: 0; }
+.big-btn.danger { color: var(--red); }
+.big-btn.primary { background: #fff; color: #111; }
+.big-btn:disabled { opacity: 0.4; }
+
+/* ---------- 2.0: weather, solar, activity ---------- */
+.info-card {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+.info-card .info-half {
+  flex: 1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  min-width: 0;
+}
+.info-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+.info-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- 2.0: camera views ---------- */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+}
+.segmented button {
+  flex: 1;
+  height: 36px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.segmented button.active { background: rgba(255, 255, 255, 0.92); color: #111; }
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.live-tile {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b0d12;
+}
+.live-tile .cam-frame,
+.live-tile video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.live-name {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px #000;
+}
+.live-name .live-dot { width: 6px; height: 6px; }
+@media (min-width: 800px) {
+  .app main:has(.live-grid) { max-width: 1280px; }
+  .live-grid { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+}

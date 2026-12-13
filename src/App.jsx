@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from './components/Icon.jsx';
+import Backdrop from './components/backdrop.jsx';
 import { SheetHost } from './components/sheets.jsx';
 import { useHass } from './ha/HassProvider.jsx';
 import HomeView from './views/HomeView.jsx';
@@ -9,16 +10,6 @@ import EnergyView from './views/EnergyView.jsx';
 import SettingsView from './views/SettingsView.jsx';
 
 const VIEWS = { home: HomeView, rooms: RoomsView, cameras: CamerasView, energy: EnergyView, settings: SettingsView };
-
-function Backdrop() {
-  return (
-    <div className="backdrop" aria-hidden="true">
-      <span className="blob b1" />
-      <span className="blob b2" />
-      <span className="blob b3" />
-    </div>
-  );
-}
 
 function Splash({ message }) {
   return (

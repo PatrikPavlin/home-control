@@ -8,10 +8,13 @@ Tested with Sonoff (eWeLink) lights, sockets and blinds, a gate on homee, a Gove
 
 ## Features
 
-- **Home:** greeting, live status chips (lights on, blinds open, running appliances, solar now), scenes, a hold-to-open gate card, favourites
+- **Home:** greeting, live status chips, scenes, a hold-to-open gate card, weather and solar, favourites, recent activity (doorbell, small door, gate) and a camera preview; sections can be reordered or hidden
+- **Scenes:** Movie night, Good morning, Good night and Leaving home, built from your rooms and editable in the app; they never switch the gate, doors or locks
+- **Edit in the app:** add, remove and reorder favourites, rooms and their devices
 - **Rooms:** a tab per room, tiles that toggle with one tap, sheets for brightness, colour, blind position and TV remotes
-- **Appliances:** dishwasher and dryer tiles with progress and time left; the robot vacuum with battery, map, clean / dock / find, suction and mop settings
-- **Cameras:** refreshing snapshots in a grid, room-by-room vacuum cleaning, instant full-screen live video over WebRTC (HLS as a backup)
+- **Backgrounds:** seven colour presets, or one that follows the time of day
+- **Appliances:** dishwasher and dryer tiles with progress and time left; the robot vacuum with battery, map, clean / dock / find, suction and mop settings, cleaning of chosen rooms and emptying the dust bin
+- **Cameras:** a snapshot list, an all-live grid or your own saved groups, and instant full-screen live video over WebRTC (HLS as a backup); a door station's view has buttons for the small door and the gate
 - **Energy:** animated solar / grid / home power flow, today's solar curve, smart-socket usage
 - **Safety:** the gate and stopping a running appliance need a press-and-hold; programmes can't be started from the app; Settings has a config check that lists missing entities
 - **Secure login:** signs in through Home Assistant's own login page, so no password or token is stored in the code
@@ -40,7 +43,9 @@ After the first install you can edit `config.json` straight on Home Assistant. T
 
 ## The config file
 
-`config.json` decides what the app shows. The example file has one of everything:
+`config.json` is the starting point for what the app shows. Changes made inside the app (favourites, rooms, scenes, background, camera groups) are saved to your Home Assistant login, so they follow you between devices and take priority over the file. **Settings → Reset** goes back to the file's rooms and favourites and the starter scenes.
+
+The example file has one of everything:
 
 | Key | What it does |
 |---|---|

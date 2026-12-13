@@ -136,7 +136,7 @@ export default function SettingsView({ go }) {
         )}
       </section>
 
-      <p className="muted small center">Home Control 1.7 · edit config.json to change what you see</p>
+      <p className="muted small center">Home Control 1.7.1 · edit config.json to change what you see</p>
     </div>
   );
 }

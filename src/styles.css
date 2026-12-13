@@ -677,8 +677,27 @@ code {
   z-index: 1;
 }
 
+/* the picture always fits the space that's left, however wide the window is */
 .viewer-stage {
   min-height: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.viewer-stage video,
+.viewer-stage .viewer-snap {
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.viewer-stage .viewer-snap {
+  aspect-ratio: auto;
+  background: none;
+}
+.viewer-stage .viewer-snap img {
+  object-fit: contain;
+}
+.viewer-top,
+.viewer-actions {
+  flex-shrink: 0;
 }
 .viewer-actions {
   display: flex;

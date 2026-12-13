@@ -27,7 +27,7 @@ function allConfigIds(config) {
     ['power', 'state', 'progress', 'finish', 'door', 'program', 'stop'].forEach((k) => add(a[k]));
   });
   const v = config.vacuum || {};
-  ['entity', 'battery', 'status', 'room', 'area', 'time', 'error', 'dock_error', 'selected_map'].forEach((k) => add(v[k]));
+  ['entity', 'battery', 'status', 'room', 'area', 'time', 'error', 'dock_error', 'selected_map', 'empty_dust'].forEach((k) => add(v[k]));
   Object.values(v.maps || {}).forEach(add);
   (v.extras || []).forEach(add);
   const e = config.energy || {};
@@ -136,7 +136,7 @@ export default function SettingsView({ go }) {
         )}
       </section>
 
-      <p className="muted small center">Home Control 1.4 · edit config.json to change what you see</p>
+      <p className="muted small center">Home Control 1.6 · edit config.json to change what you see</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import Icon from './Icon.jsx';
 import { Chips, HoldButton, Sheet, Slider, Toggle } from './controls.jsx';
 import { useHass } from '../ha/HassProvider.jsx';
@@ -452,6 +453,61 @@ function ListSheet({ title, ids, bulk, onClose }) {
   );
 }
 
+// Tap the rooms to clean. Names come from the Roborock app (through Home
+// Assistant), for the floor that is selected on the robot.
+function VacuumRooms({ entityId, floor }) {
+  const { api, callService } = useHass();
+  const [rooms, setRooms] = useState(null); // null = not known (yet)
+  const [picked, setPicked] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    setRooms(null);
+    setPicked([]);
+    api
+      .callServiceWithResponse('roborock', 'get_maps', {}, { entity_id: entityId })
+      .then((res) => {
+        const maps = res?.[entityId]?.maps || [];
+        const map = maps.find((m) => m.name === floor) || (maps.length === 1 ? maps[0] : null);
+        if (alive && map) setRooms(Object.entries(map.rooms || {}).map(([id, name]) => ({ id: Number(id), name })));
+      })
+      .catch(() => {}); // not a Roborock, or it can't list rooms: show nothing
+    return () => {
+      alive = false;
+    };
+  }, [api, entityId, floor]);
+
+  if (!rooms) return null;
+
+  const toggle = (id) => setPicked((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
+  const clean = async () => {
+    const ok = await callService('vacuum', 'send_command', { entity_id: entityId, command: 'app_segment_clean', params: picked });
+    if (ok) setPicked([]);
+  };
+
+  return (
+    <section className="sheet-section">
+      <h3>Clean rooms{floor ? ` · ${floor}` : ''}</h3>
+      {rooms.length === 0 ? (
+        <p className="muted small">No rooms found. Name your rooms in the Roborock app to pick them here.</p>
+      ) : (
+        <>
+          <div className="chips" role="group" aria-label="Rooms to clean">
+            {rooms.map((r) => (
+              <button key={r.id} role="checkbox" aria-checked={picked.includes(r.id)} className={`chip${picked.includes(r.id) ? ' active' : ''}`} onClick={() => toggle(r.id)}>
+                {r.name}
+              </button>
+            ))}
+          </div>
+          <button className="power-btn wide" disabled={picked.length === 0} onClick={clean}>
+            {picked.length === 0 ? 'Tap the rooms to clean' : `Clean ${picked.length} ${picked.length === 1 ? 'room' : 'rooms'}`}
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
 // Robot vacuum: status, battery, map and the main buttons.
 function VacuumSheet({ item, onClose }) {
   const { entities, config, callService, api } = useHass();
@@ -468,6 +524,11 @@ function VacuumSheet({ item, onClose }) {
   const cleaning = e?.state === 'cleaning';
   const paused = e?.state === 'paused';
   const docked = e?.state === 'docked';
+
+  // The self-emptying dock has its own on/off switch in Home Assistant
+  const emptyId = vac.empty_dust || Object.keys(entities).find((id) => /^switch\..*dust_(emptying|collection)$/.test(id));
+  const emptySwitch = val(emptyId);
+  const emptying = emptySwitch?.state === 'on';
 
   const selected = val(vac.selected_map)?.state;
   const maps = vac.maps || {};
@@ -526,6 +587,18 @@ function VacuumSheet({ item, onClose }) {
           <Icon name="pin" /> Find
         </button>
       </div>
+
+      {emptySwitch && (
+        <button
+          className={`power-btn wide${emptying ? ' on' : ''}`}
+          disabled={!docked && !emptying}
+          onClick={() => callService('switch', emptying ? 'turn_off' : 'turn_on', { entity_id: emptyId })}
+        >
+          {emptying ? 'Emptying… tap to stop' : docked ? 'Empty dust' : 'Empty dust (dock the robot first)'}
+        </button>
+      )}
+
+      {e && !isOffline(e) && <VacuumRooms entityId={item.entity} floor={selected} />}
 
       {mapUrl && (
         <section className="sheet-section">

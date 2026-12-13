@@ -1008,6 +1008,12 @@ code {
   width: 100%;
   margin-top: 6px;
 }
+.power-btn:disabled {
+  opacity: 0.5;
+}
+.sheet-section .chips + .power-btn {
+  margin-top: 12px;
+}
 .btn-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

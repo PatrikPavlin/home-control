@@ -62,6 +62,9 @@ export async function createLiveApi(hassUrl) {
     hassUrl,
     subscribeEntities: (cb) => subscribeEntities(conn, cb),
     callService: (domain, service, data) => callService(conn, domain, service, data),
+    // For actions that answer with data, such as the list of rooms.
+    callServiceWithResponse: async (domain, service, data, target) =>
+      (await callService(conn, domain, service, data, target, true))?.response,
     send: (message) => conn.sendMessagePromise(message),
     // For commands that keep sending updates back (used by live video).
     subscribe: (cb, message) => conn.subscribeMessage(cb, message, { resubscribe: false }),

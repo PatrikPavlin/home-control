@@ -2,7 +2,7 @@
   "name": "Home Control",
   "short_name": "Home",
   "description": "Every smart device in the house, in one place.",
-  "start_url": "./index.html?app=14",
+  "start_url": "./index.html?app=16",
   "scope": "./",
   "display": "standalone",
   "background_color": "#06080d",

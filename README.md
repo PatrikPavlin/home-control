@@ -11,7 +11,7 @@ Tested with Sonoff (eWeLink) lights, sockets and blinds, a gate on homee, a Gove
 - **Home:** greeting, live status chips (lights on, blinds open, running appliances, solar now), scenes, a hold-to-open gate card, favourites
 - **Rooms:** a tab per room, tiles that toggle with one tap, sheets for brightness, colour, blind position and TV remotes
 - **Appliances:** dishwasher and dryer tiles with progress and time left; the robot vacuum with battery, map, clean / dock / find, suction and mop settings
-- **Cameras:** refreshing snapshots in a grid, instant full-screen live video over WebRTC (HLS as a backup)
+- **Cameras:** refreshing snapshots in a grid, room-by-room vacuum cleaning, instant full-screen live video over WebRTC (HLS as a backup)
 - **Energy:** animated solar / grid / home power flow, today's solar curve, smart-socket usage
 - **Safety:** the gate and stopping a running appliance need a press-and-hold; programmes can't be started from the app; Settings has a config check that lists missing entities
 - **Secure login:** signs in through Home Assistant's own login page, so no password or token is stored in the code

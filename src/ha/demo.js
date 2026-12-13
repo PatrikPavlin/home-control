@@ -160,6 +160,7 @@ function initialStates() {
     'image.robot_vacuum_first_floor': sensor('Robot vacuum First floor', 'ok', null, { entity_picture: 'demo-map:first' }),
     'select.robot_vacuum_mop_mode': sensor('Robot vacuum Mop mode', 'standard', null, { options: ['standard', 'deep', 'deep_plus'] }),
     'select.robot_vacuum_mop_intensity': sensor('Robot vacuum Mop intensity', 'moderate', null, { options: ['off', 'mild', 'moderate', 'intense'] }),
+    'switch.robot_vacuum_dock_dust_emptying': sw('Robot vacuum Dock Dust emptying'),
     'switch.robot_vacuum_do_not_disturb': sw('Robot vacuum Do not disturb', 'on'),
 
     // Scenes (Home Assistant scripts)
@@ -410,7 +411,7 @@ export function createDemoApi() {
   function vacuumService(service, data) {
     const status = 'sensor.robot_vacuum_status';
     clearTimeout(moving[VAC]);
-    if (service === 'start') {
+    if (service === 'start' || service === 'send_command') {
       if (states[VAC].state !== 'paused') patch('sensor.robot_vacuum_cleaning_time', { state: '0' });
       patch(VAC, { state: 'cleaning' });
       patch(status, { state: 'cleaning' });
@@ -559,6 +560,11 @@ export function createDemoApi() {
         throw new Error('That device is offline.');
       }
       handle(domain, service, data);
+    },
+    async callServiceWithResponse(domain, service, data, target) {
+      if (domain !== 'roborock' || service !== 'get_maps') throw new Error('Not available in the demo.');
+      const floor = states['select.robot_vacuum_selected_map']?.state || 'Ground floor';
+      return { [target.entity_id]: { maps: [{ flag: 0, name: floor, rooms: { 16: 'Kitchen', 17: 'Living room', 18: 'Hallway', 19: 'Bathroom' } }] } };
     },
     async send(message) {
       if (message.type === 'history/history_during_period') {

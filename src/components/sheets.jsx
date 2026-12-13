@@ -315,7 +315,7 @@ function MediaSheet({ item, onClose }) {
 // state and every move is sent as an impulse.
 const supports = (e, bit) => ((e?.attributes?.supported_features || 0) & bit) !== 0;
 
-export function GatePanel({ entityId }) {
+export function GatePanel({ entityId, noun }) {
   const { entities, callService, config } = useHass();
   const e = entities[entityId];
   const d = domainOf(entityId);
@@ -344,7 +344,7 @@ export function GatePanel({ entityId }) {
     return (
       <>
         <HoldButton
-          label={moving ? 'Hold to stop' : closed ? 'Hold to open' : 'Hold to close'}
+          label={`Hold to ${moving ? 'stop' : closed ? 'open' : 'close'}${noun ? ` ${noun}` : ''}`}
           icon={moving ? 'stop' : closed ? 'up' : 'down'}
           disabled={missing}
           onConfirm={() => pressImpulse(impulseId)}

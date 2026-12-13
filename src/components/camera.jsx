@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon.jsx';
+import { HoldButton } from './controls.jsx';
+import { GatePanel } from './sheets.jsx';
 import { useHass } from '../ha/HassProvider.jsx';
 import { startWebRtc } from '../ha/webrtc.js';
 
@@ -65,11 +67,19 @@ export function CameraSnapshot({ entityId, every = 3000, className }) {
   );
 }
 
+// The door station's own opener, if this camera has one. Dahua names the pair
+// camera.<device>_main and button.<device>_open_door.
+function doorButtonFor(cameraId, entities) {
+  const device = cameraId.split('.')[1].replace(/_(main|sub)(_?stream)?$/, '');
+  const id = `button.${device}_open_door`;
+  return entities[id] ? id : null;
+}
+
 // Full-screen live view. Tries WebRTC first (instant), then HLS (works almost
 // everywhere but starts slowly), and finally fast snapshots. A still picture is
 // shown right away while the video connects.
 export function CameraViewer({ camera, onClose }) {
-  const { api, entities } = useHass();
+  const { api, entities, config, callService } = useHass();
   const videoRef = useRef();
   const [mode, setMode] = useState('starting');
   const [note, setNote] = useState('');
@@ -147,6 +157,8 @@ export function CameraViewer({ camera, onClose }) {
 
   const playing = mode === 'live' || mode === 'delayed';
   const stillId = entities[camera.still] ? camera.still : camera.live;
+  const doorId = doorButtonFor(camera.live, entities);
+  const gateId = doorId && config.gate?.entity;
   return createPortal(
     <div className="viewer" role="dialog" aria-label={`${camera.name} live`}>
       <div className="viewer-top">
@@ -174,6 +186,21 @@ export function CameraViewer({ camera, onClose }) {
           <CameraSnapshot entityId={stillId} every={mode === 'snapshots' ? 1000 : 3000} className="viewer-snap" />
         )}
       </div>
+      {doorId && (
+        <div className="viewer-actions">
+          <HoldButton
+            label="Hold to open small door"
+            icon="door"
+            disabled={entities[doorId].state === 'unavailable'}
+            onConfirm={() => callService('button', 'press', { entity_id: doorId })}
+          />
+          {gateId && (
+            <div>
+              <GatePanel entityId={gateId} noun="big gate" />
+            </div>
+          )}
+        </div>
+      )}
     </div>,
     document.body,
   );
